@@ -1,5 +1,8 @@
 import { G, ACCENT, Card, Badge, Btn, StatCard, SectionTitle, EmptyState } from "./shared.jsx";
 
+// 🚀 IMPORT THE CHATBOT
+import Chatbot from "../Components/Chatbot.tsx"; 
+
 export default function Dashboard({ user, apps, expos = [], booth, onNavigate }) {
   const approved = apps.find(a => a.status === "approved");
   const pending  = apps.filter(a => a.status === "pending").length;
@@ -143,6 +146,13 @@ export default function Dashboard({ user, apps, expos = [], booth, onNavigate })
             <Btn size="md" onClick={() => onNavigate("explore")}>🔍 Explore Expos</Btn>
           </div>
         </Card>
+      )}
+
+      {/* 🚀 THE EXHIBITOR AI ASSISTANT 🚀 */}
+      {user && (
+        <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999 }}>
+          <Chatbot user={user} />
+        </div>
       )}
     </div>
   );

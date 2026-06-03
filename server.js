@@ -12,6 +12,7 @@ import boothRoutes from "./routes/booth.routes.js";
 import feedbackRoutes  from "./routes/Feedback.routes.js";
 import messageRoutes   from "./routes/Message.routes.js";
 import analyticsRoutes from "./routes/Analytics.routes.js";
+import aiRoutes from "./routes/ai.routes.js";
 
  
 dotenv.config();
@@ -31,6 +32,7 @@ app.use("/api/booths", boothRoutes);
 app.use("/api/feedback",   feedbackRoutes);
 app.use("/api/messages",   messageRoutes);
 app.use("/api/analytics",  analyticsRoutes);
+app.use("/api/ai", aiRoutes);
 
  
 app.get("/", (req, res) => res.json({ message: "EventSphere API is running 🚀" }));

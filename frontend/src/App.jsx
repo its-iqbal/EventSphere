@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { getStoredUser, apiLogout, updateStoredUser } from "./api.js";
-import LoginPage       from "./LoginPage.jsx";
-import AdminDashboard  from "./admin/AdminDashboard.jsx";
+import LoginPage from "./LoginPage.jsx";
+import AdminDashboard from "./admin/AdminDashboard.jsx";
 import ExhibitorPortal from "./exhibitor/ExhibitorPortal.jsx";
-import AttendeePortal  from "./user/UserLayout.jsx";
+import AttendeePortal from "./user/UserLayout.jsx";
+import Chatbot from "./Components/Chatbot.tsx";
 
 // ── Auth Router ───────────────────────────────────────────────────────────────
 //
@@ -16,7 +17,7 @@ import AttendeePortal  from "./user/UserLayout.jsx";
 //    • showLogin = true        → LoginPage overlay
 //
 export default function App() {
-  const [user,      setUser]      = useState(() => getStoredUser()); // hydrate from localStorage
+  const [user, setUser] = useState(() => getStoredUser()); // hydrate from localStorage
   const [showLogin, setShowLogin] = useState(false);
   const [resetTokenFromUrl, setResetTokenFromUrl] = useState(null);
 
@@ -52,8 +53,8 @@ export default function App() {
   // If user has a role, skip the login page and show correct portal
   if (showLogin) {
     return (
-      <LoginPage 
-        onLogin={handleLogin} 
+      <LoginPage
+        onLogin={handleLogin}
         initialScreen={resetTokenFromUrl ? "reset" : "login"}
         initialResetToken={resetTokenFromUrl || ""}
       />
@@ -83,10 +84,18 @@ export default function App() {
 
   // Attendee portal — default for guests AND logged-in attendees
   return (
-    <AttendeePortal
-      user={user}                         // null = guest
-      onLoginClick={() => setShowLogin(true)}
-      onLogout={handleLogout}
-    />
+    <>
+      <AttendeePortal
+        user={user}                         // null = guest
+        onLoginClick={() => setShowLogin(true)}
+        onLogout={handleLogout}
+      />
+      
+      {/* We removed the white box and just let the component position itself */}
+      <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 1000 }}>
+        <Chatbot user={user} />
+      </div>
+    </>
+
   );
 }

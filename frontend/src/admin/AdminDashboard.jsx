@@ -10,6 +10,9 @@ import Analytics        from "./Analytics.jsx";
 import Messages         from "./Messages.jsx";
 import Footer           from "../Components/Footer.jsx";
 
+// 🚀 IMPORT THE CHATBOT (Adjust the path if your Chatbot is in a different folder)
+import Chatbot          from "../Components/Chatbot.tsx"; 
+
 export default function AdminDashboard({ user, onLogout }) {
   const [active,       setActive]       = useState("analytics");
   const [pendingCount, setPendingCount] = useState(0);
@@ -41,6 +44,14 @@ export default function AdminDashboard({ user, onLogout }) {
           <Footer theme={G} portalName="Admin" />
         </div>
       </div>
+
+      {/* 🚀 THE ADMIN AI ASSISTANT 🚀 */}
+      {/* We use position: fixed so it floats over everything in the bottom right corner */}
+      {user && (
+        <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999 }}>
+          <Chatbot user={user} />
+        </div>
+      )}
     </>
   );
 }
