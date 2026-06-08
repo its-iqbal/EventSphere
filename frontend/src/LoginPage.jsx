@@ -13,18 +13,24 @@ const ROLE_META = {
     color: '#DC2626', color2: '#EF5350', glow: 'rgba(220,38,38,0.1)',
     canRegister: true,
     hint: 'Browse expos, register for sessions, and connect with exhibitors.',
+    demoEmail: 'user@gmail.com', // Update this to match your DB
+    demoPass: '1234',               // Update this to match your DB
   },
   exhibitor: {
     label: 'Exhibitor', Icon: Building2,
     color: '#0F766E', color2: '#14B8A6', glow: 'rgba(15,118,110,0.1)',
     canRegister: true,
     hint: 'Apply for booths, manage your profile, and communicate with admins.',
+    demoEmail: 'exhibitor@gmail.com', // Update this to match your DB
+    demoPass: '1234',                // Update this to match your DB
   },
   admin: {
     label: 'Admin', Icon: ShieldCheck,
     color: '#6D28D9', color2: '#8B5CF6', glow: 'rgba(109,40,217,0.1)',
     canRegister: false,
     hint: 'Admin accounts are created directly in the database by the system owner.',
+    demoEmail: 'admin@gmail.com',     // Update this to match your DB
+    demoPass: '1234',                // Update this to match your DB
   },
 };
 
@@ -265,6 +271,34 @@ export default function LoginPage({ onLogin, initialScreen = 'login', initialRes
             )}
 
             <form onSubmit={handleSubmit}>
+              
+              {/* 🚀 THE DEMO CREDENTIALS BANNER 🚀 */}
+              {mode === 'login' && (
+                <div style={{
+                  marginBottom: 16, padding: '10px 14px', background: `${accentColor}12`,
+                  border: `1px dashed ${accentColor}40`, borderRadius: 10,
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                }}>
+                  <div>
+                    <div style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: accentColor, marginBottom: 4 }}>Demo {meta.label} Account</div>
+                    <div style={{ fontSize: 12, color: '#fff', fontFamily: "monospace" }}>{meta.demoEmail}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setEmail(meta.demoEmail); setPassword(meta.demoPass); setError(''); }}
+                    style={{ 
+                      background: accentColor, color: '#fff', border: 'none', 
+                      padding: '6px 12px', borderRadius: 6, fontSize: 11, fontWeight: 700, 
+                      cursor: 'pointer', transition: 'opacity 0.2s' 
+                    }}
+                    onMouseOver={(e) => e.target.style.opacity = '0.8'}
+                    onMouseOut={(e) => e.target.style.opacity = '1'}
+                  >
+                    Auto-fill
+                  </button>
+                </div>
+              )}
+
               {mode === 'register' && (
                 <Field label="Full Name" value={name} onChange={e => setName(e.target.value)} placeholder="Your full name" />
               )}
