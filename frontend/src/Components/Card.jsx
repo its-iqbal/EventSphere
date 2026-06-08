@@ -1,14 +1,37 @@
-﻿import React from 'react';
-import { G } from '@utils/theme.js';
+import React from 'react';
 
-export default function Card({children, style={}, className=''}) {
+/**
+ * Unified Card component.
+ *
+ * Props:
+ *   padding     — 'none' | 'sm' | 'md' | 'lg'
+ *   elevated    — adds drop shadow
+ *   interactive — hover lift + border glow; add onClick for clickable cards
+ *   style       — inline overrides
+ *   className   — additional CSS classes
+ */
+export default function Card({
+  children,
+  padding     = 'none',
+  elevated    = false,
+  interactive = false,
+  onClick,
+  style       = {},
+  className   = '',
+}) {
+  const classes = [
+    'card',
+    padding     !== 'none' ? `card-${padding}` : '',
+    elevated    ? 'card--elevated'    : '',
+    interactive ? 'card--interactive' : '',
+    className,
+  ].filter(Boolean).join(' ');
+
   return (
-    <div 
-      className={className} 
-      style={{
-        background: G.card, borderRadius: 14, 
-        border: `1px solid ${G.border}`, transition: 'all .28s', ...style
-      }}
+    <div
+      className={classes}
+      onClick={onClick}
+      style={style}
     >
       {children}
     </div>

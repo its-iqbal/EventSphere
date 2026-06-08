@@ -119,17 +119,33 @@ export const askAI = async (req, res) => {
       User Question: "${prompt}"
     `;
 
+    // ── Call the Python / Ollama AI engine ──────────────────────────────────
     const pythonResponse = await fetch("http://127.0.0.1:8000/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: engineeredPrompt }),
     });
 
+    if (!pythonResponse.ok) {
+      // Try to read the FastAPI error detail
+      let errMsg = "AI engine returned an error.";
+      try {
+        const errData = await pythonResponse.json();
+        errMsg = errData.detail || errMsg;
+      } catch { /* plain-text body, ignore */ }
+      console.error("AI Engine error:", pythonResponse.status, errMsg);
+      return res.status(502).json({ error: errMsg });
+    }
+
     const data = await pythonResponse.json();
     return res.status(200).json(data);
 
   } catch (error) {
-    console.error("AI Service Error:", error);
-    return res.status(500).json({ error: "Failed to communicate with AI Engine" });
+    console.error("AI Service Error:", error.message);
+    // Surface a clearer message depending on error type
+    const msg = error.code === 'ECONNREFUSED'
+      ? "AI engine is offline. Please start 'ollama serve' and the Python FastAPI server."
+      : "Failed to communicate with AI Engine";
+    return res.status(500).json({ error: msg });
   }
 };

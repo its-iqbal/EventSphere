@@ -1,33 +1,34 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { fetchExpos } from "../api.js";
+import { fetchExpos, getToken } from "../api.js";
 import { G, Card, Btn, Field, Spinner, Toast, useToast } from "./shared.jsx";
 
-const BASE = "http://localhost:5000/api";
-const getToken = () => localStorage.getItem("token");
-const headers = () => ({
+// ── Local API helpers — use /api (Vite proxy → localhost:5000)
+//    and the correct token key ("eventsphere_token" via getToken())
+const BASE = "/api";
+const authHeaders = () => ({
   "Content-Type": "application/json",
   Authorization: `Bearer ${getToken()}`,
 });
 
 const fetchBooths = async () => {
-  const res = await fetch(`${BASE}/booths`, { headers: headers() });
+  const res = await fetch(`${BASE}/booths`, { headers: authHeaders() });
   if (!res.ok) throw new Error("Failed to fetch booths");
   return res.json();
 };
 const createBooth = async (data) => {
-  const res  = await fetch(`${BASE}/booths`, { method: "POST", headers: headers(), body: JSON.stringify(data) });
+  const res  = await fetch(`${BASE}/booths`, { method: "POST", headers: authHeaders(), body: JSON.stringify(data) });
   const json = await res.json();
   if (!res.ok) throw new Error(json.message);
   return json;
 };
 const updateBooth = async (id, data) => {
-  const res  = await fetch(`${BASE}/booths/${id}`, { method: "PUT", headers: headers(), body: JSON.stringify(data) });
+  const res  = await fetch(`${BASE}/booths/${id}`, { method: "PUT", headers: authHeaders(), body: JSON.stringify(data) });
   const json = await res.json();
   if (!res.ok) throw new Error(json.message);
   return json;
 };
 const deleteBooth = async (id) => {
-  const res  = await fetch(`${BASE}/booths/${id}`, { method: "DELETE", headers: headers() });
+  const res  = await fetch(`${BASE}/booths/${id}`, { method: "DELETE", headers: authHeaders() });
   const json = await res.json();
   if (!res.ok) throw new Error(json.message);
   return json;

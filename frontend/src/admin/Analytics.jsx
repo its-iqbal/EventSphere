@@ -1,29 +1,65 @@
 import { useState, useEffect } from "react";
-import { G, Card, SectionTitle, Spinner } from "./shared.jsx";
+import { G, Card, SectionTitle } from "./shared.jsx";
 import {
   fetchExpos, fetchSessions, fetchApplications, fetchUsers,
 } from "../api.js";
+import {
+  BarChart2, Users, Mic2, ClipboardList,
+  CheckCircle2, Clock, TrendingUp, XCircle, RefreshCw,
+} from 'lucide-react';
+
+// ─── Analytics Skeleton ────────────────────────────────────────────────────────
+function AnalyticsSkeleton() {
+  return (
+    <div style={{ padding: '28px 32px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 14 }}>
+        {[1,2,3,4].map(i => (
+          <div key={i} className="card card-md">
+            <div className="skeleton" style={{ height: 26, width: '40%', borderRadius: 6, marginBottom: 10 }} />
+            <div className="skeleton" style={{ height: 32, width: '60%', borderRadius: 6, marginBottom: 8 }} />
+            <div className="skeleton" style={{ height: 12, width: '80%', borderRadius: 4 }} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 24 }}>
+        {[1,2,3,4].map(i => (
+          <div key={i} className="card card-md">
+            <div className="skeleton" style={{ height: 26, width: '40%', borderRadius: 6, marginBottom: 10 }} />
+            <div className="skeleton" style={{ height: 32, width: '55%', borderRadius: 6, marginBottom: 8 }} />
+            <div className="skeleton" style={{ height: 12, width: '70%', borderRadius: 4 }} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.7fr 1fr', gap: 14 }}>
+        <div className="card card-md">
+          <div className="skeleton" style={{ height: 14, width: '45%', borderRadius: 5, marginBottom: 18 }} />
+          <div className="skeleton" style={{ height: 160, borderRadius: 6 }} />
+        </div>
+        <div className="card card-md">
+          <div className="skeleton" style={{ height: 14, width: '60%', borderRadius: 5, marginBottom: 18 }} />
+          <div className="skeleton" style={{ height: 140, borderRadius: '50%', width: 140, margin: '0 auto' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // ─── Helpers ──────────────────────────────────────────────────
 const fmt = (n) => (n ?? 0) >= 1000 ? `${((n ?? 0) / 1000).toFixed(1)}K` : String(n ?? 0);
 const pct = (a, b) => (b > 0 ? Math.round(((a || 0) / b) * 100) : 0);
 
 // ─── KPI Card ─────────────────────────────────────────────────
-function KPI({ icon, label, value, sub, accent = G.accent, onClick }) {
+function KPI({ icon: Icon, label, value, sub, accent = G.accent, onClick }) {
   return (
     <div
       onClick={onClick}
-      style={{
-        background: G.card, border: `1px solid ${G.border}`, borderRadius: 16,
-        padding: "22px 24px", position: "relative", overflow: "hidden",
-        cursor: onClick ? "pointer" : "default",
-        transition: "border-color .2s, transform .15s",
-      }}
-      onMouseEnter={e => { if (onClick) { e.currentTarget.style.borderColor = `${accent}70`; e.currentTarget.style.transform = "translateY(-2px)"; }}}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = G.border; e.currentTarget.style.transform = "translateY(0)"; }}
+      className={`kpi-card${onClick ? ' kpi-card--clickable' : ''}`}
+      style={{ '--accent': accent }}
     >
-      <div style={{ position: "absolute", top: -10, right: -10, width: 80, height: 80, borderRadius: "50%", background: `${accent}12`, filter: "blur(6px)" }} />
-      <div style={{ fontSize: 26, marginBottom: 10 }}>{icon}</div>
+      <div style={{ position: 'absolute', top: -10, right: -10, width: 80, height: 80, borderRadius: '50%', background: `${accent}12`, filter: 'blur(6px)' }} />
+      <div style={{ marginBottom: 10 }}>
+        <Icon size={22} color={accent} strokeWidth={1.75} />
+      </div>
       <div style={{ fontSize: 28, fontWeight: 800, fontFamily: "'Syne',sans-serif", color: G.text, lineHeight: 1 }}>{value}</div>
       <div style={{ fontSize: 12, color: G.muted, marginTop: 5 }}>{label}</div>
       {sub && <div style={{ fontSize: 11, color: accent, fontWeight: 600, marginTop: 4 }}>{sub}</div>}
@@ -155,7 +191,7 @@ export default function Analytics({ onNavigate }) {
     return () => { alive = false; };
   }, [tick]);
 
-  if (loading) return <div style={{ padding: "40px 32px" }}><Spinner /></div>;
+  if (loading) return <AnalyticsSkeleton />;
 
   if (err || !d) return (
     <div style={{ padding: "60px 32px", textAlign: "center" }}>
@@ -241,26 +277,27 @@ export default function Analytics({ onNavigate }) {
         </div>
         <button
           onClick={() => setTick(t => t + 1)}
-          style={{ background: `${G.accent}15`, border: `1px solid ${G.accent}30`, color: G.accent, padding: "8px 18px", borderRadius: 10, cursor: "pointer", fontSize: 12, fontWeight: 700, fontFamily: "'Plus Jakarta Sans',sans-serif", transition: "background .2s" }}
-          onMouseEnter={e => e.currentTarget.style.background = `${G.accent}28`}
-          onMouseLeave={e => e.currentTarget.style.background = `${G.accent}15`}
-        >🔄 Refresh</button>
+          className="btn btn-secondary btn-sm"
+          style={{ gap: 7, color: G.accent, borderColor: `${G.accent}30`, background: `${G.accent}10` }}
+        >
+          <RefreshCw size={13} strokeWidth={2} /> Refresh
+        </button>
       </div>
 
       {/* KPI Row 1 */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14, marginBottom: 14 }}>
-        <KPI icon="🎪" label="Total Expos"        value={expos.length}    sub={`${upcomingX} upcoming · ${completedX} done`}                  accent={G.accent} onClick={() => onNavigate?.("expos")} />
-        <KPI icon="👥" label="Registered Users"   value={fmt(users.length)} sub={`${attendees} attendees · ${exhibitors} exhibitors`}          accent={G.teal}   onClick={() => onNavigate?.("applications")} />
-        <KPI icon="🎤" label="Sessions"           value={sessions.length} sub={`${totalReg} / ${totalCap} seats filled`}                       accent={G.green}  onClick={() => onNavigate?.("sessions")} />
-        <KPI icon="📋" label="Applications"       value={apps.length}     sub={pendingCt > 0 ? `${pendingCt} pending review` : "All reviewed"} accent={pendingCt > 0 ? G.amber : G.green} onClick={() => onNavigate?.("applications")} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 14 }}>
+        <KPI icon={BarChart2}    label="Total Expos"        value={expos.length}      sub={`${upcomingX} upcoming · ${completedX} done`}                  accent={G.accent} onClick={() => onNavigate?.('expos')} />
+        <KPI icon={Users}        label="Registered Users"   value={fmt(users.length)} sub={`${attendees} attendees · ${exhibitors} exhibitors`}          accent={G.teal}   onClick={() => onNavigate?.('applications')} />
+        <KPI icon={Mic2}         label="Sessions"           value={sessions.length}   sub={`${totalReg} / ${totalCap} seats filled`}                       accent={G.green}  onClick={() => onNavigate?.('sessions')} />
+        <KPI icon={ClipboardList} label="Applications"      value={apps.length}       sub={pendingCt > 0 ? `${pendingCt} pending review` : 'All reviewed'} accent={pendingCt > 0 ? G.amber : G.green} onClick={() => onNavigate?.('applications')} />
       </div>
 
       {/* KPI Row 2 */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14, marginBottom: 24 }}>
-        <KPI icon="✅" label="Approved Exhibitors"  value={approvedCt}          sub={approvedCt > 0 ? "Active at booths" : "None yet"}                accent={G.green} />
-        <KPI icon="⏳" label="Pending Applications" value={pendingCt}           sub={pendingCt > 0 ? "Need review" : "All clear"}                     accent={G.amber} onClick={() => onNavigate?.("applications")} />
-        <KPI icon="📊" label="Session Fill Rate"    value={`${fillRate}%`}      sub={`${totalReg} total seat registrations`}                           accent={fillRate > 75 ? G.green : G.amber} />
-        <KPI icon="❌" label="Rejected Applications" value={rejectedCt} sub={rejectedCt > 0 ? "Declined from expos" : "None rejected"} accent="#EF4444" />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 24 }}>
+        <KPI icon={CheckCircle2} label="Approved Exhibitors"  value={approvedCt}      sub={approvedCt > 0 ? 'Active at booths' : 'None yet'}                 accent={G.green} />
+        <KPI icon={Clock}        label="Pending Applications" value={pendingCt}        sub={pendingCt > 0 ? 'Need review' : 'All clear'}                      accent={G.amber} onClick={() => onNavigate?.('applications')} />
+        <KPI icon={TrendingUp}   label="Session Fill Rate"    value={`${fillRate}%`}   sub={`${totalReg} total seat registrations`}                            accent={fillRate > 75 ? G.green : G.amber} />
+        <KPI icon={XCircle}      label="Rejected Applications" value={rejectedCt}       sub={rejectedCt > 0 ? 'Declined from expos' : 'None rejected'} accent="#EF4444" />
       </div>
 
       {/* Charts Row 1 */}

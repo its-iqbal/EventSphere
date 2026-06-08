@@ -1,30 +1,56 @@
-﻿import React from 'react';
-import { G } from '@utils/theme.js';
+import React from 'react';
 
-export default function Btn({children, onClick, variant='primary', size='sm', style={}}) {
-  const vs = {
-    primary: {background: G.accent, color: '#fff'},
-    secondary: {background: 'rgba(255,255,255,.06)', color: G.muted, border: `1px solid ${G.border}`},
-    danger: {background: 'rgba(239,68,68,.1)', color: '#EF4444'},
-    ghost: {background: 'transparent', color: G.muted}
-  };
-  const sz = {
-    sm: {padding: '7px 14px', fontSize: 12},
-    md: {padding: '11px 24px', fontSize: 13},
-    lg: {padding: '13px 30px', fontSize: 14}
-  };
+/**
+ * Unified Button component — used across all portals.
+ *
+ * Props:
+ *   variant  — 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
+ *   size     — 'sm' | 'md' | 'lg' | 'xl'
+ *   icon     — optional icon (JSX) to show before children
+ *   loading  — shows spinner, disables button
+ *   disabled — disables button
+ *   onClick  — click handler
+ *   style    — inline style overrides
+ *   className — additional CSS classes
+ */
+export default function Btn({
+  children,
+  onClick,
+  variant   = 'primary',
+  size      = 'sm',
+  icon      = null,
+  loading   = false,
+  disabled  = false,
+  type      = 'button',
+  style     = {},
+  className = '',
+  ...rest
+}) {
+  const isDisabled = disabled || loading;
+
   return (
-    <button 
-      onClick={onClick} 
-      style={{
-        cursor:'pointer', border:'none', borderRadius:10, fontWeight:700, 
-        fontFamily:"'Plus Jakarta Sans',sans-serif", transition:'all .2s', 
-        display:'inline-flex', alignItems:'center', gap:6, 
-        ...sz[size], ...vs[variant], ...style
-      }} 
-      onMouseEnter={e => {e.currentTarget.style.opacity='.85'; e.currentTarget.style.transform='translateY(-2px)'}} 
-      onMouseLeave={e => {e.currentTarget.style.opacity='1'; e.currentTarget.style.transform='translateY(0)'}}
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={isDisabled}
+      className={`btn btn-${variant} btn-${size} ${className}`}
+      style={style}
+      {...rest}
     >
+      {loading ? (
+        <span
+          style={{
+            width: 13, height: 13,
+            border: '2px solid currentColor',
+            borderTopColor: 'transparent',
+            borderRadius: '50%',
+            display: 'inline-block',
+            animation: 'spin 0.7s linear infinite',
+          }}
+        />
+      ) : icon ? (
+        icon
+      ) : null}
       {children}
     </button>
   );

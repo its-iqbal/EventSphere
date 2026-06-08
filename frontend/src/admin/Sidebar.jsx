@@ -1,89 +1,81 @@
-import { G, Btn } from "./shared.jsx";
+import { G, Btn } from './shared.jsx';
+import {
+  BarChart2, CalendarDays, ClipboardList, Mic2,
+  Map, MessageSquare, LogOut, Globe,
+} from 'lucide-react';
 
 const NAV = [
-  { id: "analytics",    icon: "📈", label: "Analytics" },
-  { id: "expos",        icon: "🎪", label: "Expo Management" },
-  { id: "applications", icon: "📋", label: "Applications" },
-  { id: "sessions",     icon: "🎤", label: "Sessions" },
-  { id: "floorplan",    icon: "🗺️",  label: "Floor Plan" },
-  { id: "messages",     icon: "💬", label: "Messages" },
+  { id: 'analytics',    icon: BarChart2,     label: 'Analytics' },
+  { id: 'expos',        icon: CalendarDays,  label: 'Expo Management' },
+  { id: 'applications', icon: ClipboardList, label: 'Applications' },
+  { id: 'sessions',     icon: Mic2,          label: 'Sessions' },
+  { id: 'floorplan',    icon: Map,           label: 'Floor Plan' },
+  { id: 'messages',     icon: MessageSquare, label: 'Messages' },
 ];
 
 export default function Sidebar({ active, setActive, user, onLogout, pendingCount }) {
   return (
-    <div className="sidebar-container" style={{
-      width: 224, minHeight: '100vh', background: G.bg2,
-      borderRight: `1px solid ${G.border}`,
-      display: 'flex', flexDirection: 'column', flexShrink: 0,
-    }}>
+    <div className="sidebar">
       {/* Brand */}
-      <div style={{ padding: '22px 18px 18px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}>
-          <div style={{
-            width: 30, height: 30, borderRadius: 8, background: G.accent,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, flexShrink: 0,
-          }}>🌐</div>
-          <span style={{ color: '#fff', fontWeight: 800, fontSize: 15, fontFamily: "'Syne',sans-serif" }}>EventSphere</span>
+      <div className="sidebar-brand">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="sidebar-brand-logo">
+            <Globe size={16} color="#fff" strokeWidth={2} />
+          </div>
+          <span className="sidebar-brand-name">EventSphere</span>
         </div>
-        <div style={{ fontSize: 9, color: '#3a3a5c', textTransform: 'uppercase', letterSpacing: 1, marginLeft: 40 }}>
-          Admin Panel
-        </div>
+        <div className="sidebar-brand-sub">Admin Panel</div>
       </div>
 
       {/* Nav */}
-      <div className="sidebar-nav" style={{ padding: '0 8px', flex: 1 }}>
+      <div className="sidebar-nav">
         {NAV.map(item => {
+          const Icon = item.icon;
           const badge = item.id === 'applications' ? pendingCount : 0;
           const isActive = active === item.id;
           return (
             <button
               key={item.id}
               onClick={() => setActive(item.id)}
-              style={{
-                width: '100%', padding: '9px 12px', borderRadius: 8,
-                border: 'none', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 10, marginBottom: 2,
-                background: isActive ? `${G.accent}20` : 'transparent',
-                color: isActive ? '#fff' : G.muted,
-                fontFamily: "'Plus Jakarta Sans',sans-serif",
-                fontSize: 13, fontWeight: isActive ? 700 : 400,
-                transition: 'all .15s', textAlign: 'left',
-              }}
-              onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = 'rgba(255,255,255,.04)'; }}
-              onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
+              className={`nav-item${isActive ? ' nav-item--active' : ''}`}
             >
-              <span style={{ fontSize: 14, opacity: isActive ? 1 : .5 }}>{item.icon}</span>
+              <span className="nav-item__icon">
+                <Icon size={15} strokeWidth={isActive ? 2.5 : 2} />
+              </span>
               <span style={{ flex: 1 }}>{item.label}</span>
-              {badge > 0 && (
-                <span style={{
-                  background: G.accent, color: '#fff', fontSize: 9,
-                  fontWeight: 700, borderRadius: 10, padding: '1px 6px',
-                }}>{badge}</span>
-              )}
+              {badge > 0 && <span className="nav-badge">{badge}</span>}
             </button>
           );
         })}
       </div>
 
       {/* User footer */}
-      <div className="sidebar-footer" style={{ padding: '16px 18px', borderTop: `1px solid ${G.border}` }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div className="sidebar-footer">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <div style={{
-            width: 32, height: 32, borderRadius: '50%', background: G.accent,
+            width: 32, height: 32, borderRadius: '50%',
+            background: `${G.accent}22`,
+            border: `1.5px solid ${G.accent}40`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 13, color: '#fff', fontWeight: 700, flexShrink: 0
+            fontSize: 13, color: G.accent, fontWeight: 800, flexShrink: 0,
           }}>
-            {(user?.name || 'A')[0]}
+            {(user?.name || 'A')[0].toUpperCase()}
           </div>
           <div>
-            <div style={{ color: '#e2e2f0', fontSize: 12, fontWeight: 700 }}>{user?.name || 'Admin'}</div>
-            <div style={{ color: '#3a3a5c', fontSize: 10 }}>Administrator</div>
+            <div style={{ color: G.text, fontSize: 12, fontWeight: 700, lineHeight: 1.2 }}>
+              {user?.name || 'Admin'}
+            </div>
+            <div style={{ color: G.muted, fontSize: 10, marginTop: 1 }}>Administrator</div>
           </div>
         </div>
-        <Btn variant="ghost" onClick={onLogout}
-          style={{ color: G.muted, padding: '6px 0', fontSize: 11, marginTop: 10, width: '100%' }}>
-          🚪 Logout
-        </Btn>
+        <button
+          onClick={onLogout}
+          className="btn btn-ghost btn-sm"
+          style={{ width: '100%', justifyContent: 'center', gap: 7, color: G.muted }}
+        >
+          <LogOut size={13} strokeWidth={2} />
+          Logout
+        </button>
       </div>
     </div>
   );

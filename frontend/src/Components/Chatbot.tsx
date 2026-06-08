@@ -59,8 +59,8 @@ const Chatbot: React.FC<ChatbotProps> = ({ user }) => {
     };
 
     try {
-      // 3. Send the request to your Node.js orchestrator
-      const response = await fetch("http://localhost:5000/api/ai/ask", {
+      // Send via Vite proxy — avoids hardcoded ports and CORS issues
+      const response = await fetch("/api/ai/ask", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -68,14 +68,17 @@ const Chatbot: React.FC<ChatbotProps> = ({ user }) => {
         body: JSON.stringify(payload),
       });
 
-      if (!response.ok) {
-        throw new Error(`Server Error: ${response.status}`);
-      }
-
-      // 4. Parse the response from Node (which got it from Python)
+      // Try to parse JSON regardless of status
       const data = await response.json();
 
-      // 5. Add Llama 3's reply to the chat window
+      if (!response.ok) {
+        // Show the actual error detail from the server
+        const errText = data.error || data.detail || `Server error ${response.status}`;
+        setMessages((prev) => [...prev, { role: 'ai', content: `⚠️ ${errText}` }]);
+        return;
+      }
+
+      // Display Llama 3's reply
       const aiResponse: ChatMessage = { 
         role: 'ai', 
         content: data.reply || "Sorry, I didn't receive a valid response." 
@@ -86,7 +89,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ user }) => {
       console.error("Failed to fetch AI response", error);
       setMessages((prev) => [...prev, { 
         role: 'ai', 
-        content: "I couldn't connect to the server. Please make sure the AI backend is running!" 
+        content: "⚠️ Could not reach the AI service. Make sure the backend and Python server are running." 
       }]);
     } finally {
       setIsLoading(false);
