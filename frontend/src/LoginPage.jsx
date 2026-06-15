@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { apiLogin, apiRegister } from './api.js';
+
+// Dynamic base URL: set VITE_API_URL on Vercel to your Render backend URL.
+// Falls back to '' so Vite's dev-proxy (/api → localhost:5000) still works locally.
+const API_BASE = import.meta.env.VITE_API_URL || '';
 import {
   Globe, Eye, EyeOff, AlertCircle, CheckCircle2,
   UserCircle, Building2, ShieldCheck, X, Upload,
@@ -112,7 +116,7 @@ export default function LoginPage({ onLogin, initialScreen = 'login', initialRes
         if (role === 'exhibitor') {
           const fd = new FormData();
           fd.append('name', name); fd.append('email', email); fd.append('password', password); fd.append('role', role); fd.append('logo', logoFile);
-          const res  = await fetch('/api/auth/register', { method: 'POST', body: fd });
+          const res  = await fetch(`${API_BASE}/api/auth/register`, { method: 'POST', body: fd });
           const json = await res.json();
           if (!res.ok) throw new Error(json.message || 'Registration failed');
           localStorage.setItem('eventsphere_token', json.token);
@@ -139,7 +143,7 @@ export default function LoginPage({ onLogin, initialScreen = 'login', initialRes
     if (!fpEmail) { setError('Please enter your email.'); return; }
     setLoading(true);
     try {
-      const res  = await fetch('/api/auth/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: fpEmail }) });
+      const res  = await fetch(`${API_BASE}/api/auth/forgot-password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: fpEmail }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.message);
       if (json.resetToken) { setResetToken(json.resetToken); setResetInput(json.resetToken); setSuccess('Reset token generated! Set your new password below.'); setScreen('reset'); }
@@ -156,7 +160,7 @@ export default function LoginPage({ onLogin, initialScreen = 'login', initialRes
     if (!newPw || newPw.length < 4) { setError('Password must be at least 4 characters.'); return; }
     setLoading(true);
     try {
-      const res  = await fetch(`/api/auth/reset-password/${resetInput.trim()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ newPassword: newPw }) });
+      const res  = await fetch(`${API_BASE}/api/auth/reset-password/${resetInput.trim()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ newPassword: newPw }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.message);
       setSuccess('Password reset successfully! Logging you in…');

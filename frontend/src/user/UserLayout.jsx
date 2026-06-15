@@ -2,6 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { G, globalCss } from '@utils/theme.js';
 import { EXPOS, SESSIONS, EXHIBITORS } from '@data/mockData.js';
 import { fetchMyRegistrations } from '../api.js';
+
+// Dynamic base URL: set VITE_API_URL on Vercel to your Render backend URL.
+const API_BASE = import.meta.env.VITE_API_URL || '';
 import {
   Globe, Map, Bookmark, Search,
   CalendarDays, MessageSquare, LogIn, LogOut, User,
@@ -65,10 +68,10 @@ export default function AttendeeLayout({ user = null, onLoginClick, onLogout }) 
   const fetchLiveData = useCallback(async () => {
     try {
       const [exposRes, sessionsRes, appsRes, usersRes] = await Promise.all([
-        fetch('/api/expos').then(r => r.json()),
-        fetch('/api/sessions').then(r => r.json()),
-        fetch('/api/applications?status=approved').then(r => r.json()),
-        fetch('/api/users').then(r => r.json()).catch(() => []),
+        fetch(`${API_BASE}/api/expos`).then(r => r.json()),
+        fetch(`${API_BASE}/api/sessions`).then(r => r.json()),
+        fetch(`${API_BASE}/api/applications?status=approved`).then(r => r.json()),
+        fetch(`${API_BASE}/api/users`).then(r => r.json()).catch(() => []),
       ]);
 
       if (Array.isArray(usersRes) && usersRes.length > 0) {

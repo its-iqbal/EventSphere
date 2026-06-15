@@ -2,6 +2,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { G } from '@utils/theme.js';
 import Card from '@components/Card.jsx';
 
+// Dynamic base URL — set VITE_API_URL on Vercel to your Render backend URL.
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
+
 export default function FloorPlan({ setTab, expos = [] }) {
   const [sel, setSel] = useState(null);
   const [booths, setBooths] = useState([]);
@@ -11,7 +15,7 @@ export default function FloorPlan({ setTab, expos = [] }) {
   // Fetch booths
   useEffect(() => {
     setLoading(true);
-    fetch('/api/booths')
+    fetch(`${API_BASE}/api/booths`)
       .then(r => r.json())
       .then(data => {
         setBooths(data);
