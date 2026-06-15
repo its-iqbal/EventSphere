@@ -1,6 +1,6 @@
 import React from 'react';
 import { G } from '@utils/theme.js';
-import Btn from '@components/Btn';
+import Btn from '@components/Btn.jsx';
 import {
   CalendarDays, MapPin, Store, Users,
   Map, ArrowRight, CheckCircle2, Clock,
